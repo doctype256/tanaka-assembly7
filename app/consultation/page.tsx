@@ -13,7 +13,7 @@ const STORAGE_KEY = 'consultation_form_draft_v5';
 /**
  * ConsultationPage
  * 一般ユーザーが相談を投稿するための多ステップフォームコンポーネント。
- * セキュリティ対策として CSRF トークンによる検証とハニーポット機能を備える。
+ * CSRF トークンとハニーポット機能を備える。
  */
 export default function ConsultationPage() {
   const [step, setStep] = useState(1);
@@ -35,11 +35,6 @@ export default function ConsultationPage() {
 
   const [formData, setFormData] = useState(initialFormData);
 
-  /**
-   * getCsrfToken: 
-   * ブラウザのCookieから 'csrf_token' を抽出する論理的ユーティリティ。
-   * Middlewareでの検証を通過するために、この値をカスタムヘッダーとして送信する。
-   */
   const getCsrfToken = useCallback((): string => {
     if (typeof document === 'undefined') return '';
     const cookies = document.cookie.split('; ');
@@ -88,11 +83,6 @@ export default function ConsultationPage() {
   const nextStep = () => setStep(prev => prev + 1);
   const prevStep = () => setStep(prev => prev - 1);
 
-  /**
-   * handleSubmit: 相談内容の送信処理。
-   * オブジェクト指向に基づき、ペイロードの構築と通信処理をカプセル化。
-   * x-csrf-token ヘッダーを付与することでセキュリティ保護を通過させる。
-   */
   const handleSubmit = async () => {
     if (formData.selected_suggestion_id === 0) {
       alert("相談内容に近いテーマを選択してください。");
@@ -106,9 +96,7 @@ export default function ConsultationPage() {
       target_type: CONSULTATION_QUESTIONS.q1.options.find(o => o.id === formData.q1_id)?.text,
       place_type: CONSULTATION_QUESTIONS.q2.options.find(o => o.id === formData.q2_id)?.text,
       content_type: CONSULTATION_QUESTIONS.q3.options.find(o => o.id === formData.q3_id)?.text,
-      suggestion_topic: formData.selected_suggestion_id === -1 
-        ? "該当なし（自由記述）" 
-        : SUGGESTION_MASTER[formData.selected_suggestion_id],
+      suggestion_topic: SUGGESTION_MASTER[formData.selected_suggestion_id],
       needs_reply: false,
       email: null,
       message: formData.message,
@@ -120,7 +108,7 @@ export default function ConsultationPage() {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
-          'x-csrf-token': getCsrfToken() // 【論理的必須修正】トークンを送信
+          'x-csrf-token': getCsrfToken()
         },
         body: JSON.stringify(payload),
       });
@@ -132,7 +120,6 @@ export default function ConsultationPage() {
         setStatus(`✅ 送信完了`);
         localStorage.removeItem(STORAGE_KEY);
         setStep(5);
-        window.parent.postMessage('CONSULTATION_SUBMITTED', '*');
       } else {
         setStatus(`❌ エラー: ${result.error || '送信に失敗しました'}`);
       }
@@ -154,7 +141,7 @@ export default function ConsultationPage() {
       
       {step <= 5 && (
         <div style={{ marginBottom: '30px', fontSize: '12px', color: '#666' }}>
-          進捗: {progressPercent}%
+          進捗: {step}/5
           <div style={{ width: '100%', height: '6px', background: '#eee', marginTop: '8px', borderRadius: '3px', overflow: 'hidden' }}>
             <div style={{ width: `${progressPercent}%`, height: '100%', background: '#2d3748', transition: '0.3s ease-in-out' }}></div>
           </div>
@@ -188,7 +175,7 @@ export default function ConsultationPage() {
         {step === 4 && (
           <div>
             <h2 style={titleStyle}>内容の確認と送信</h2>
-            
+
             <div style={{ marginBottom: '25px', padding: '20px', background: '#f7fafc', borderRadius: '12px', fontSize: '14px', border: '1px solid #e2e8f0', lineHeight: '1.6' }}>
               <div style={{ color: '#4a5568', fontWeight: 'bold', marginBottom: '10px', borderBottom: '1px solid #e2e8f0', paddingBottom: '5px' }}>入力内容のサマリー</div>
               <div style={{ display: 'grid', gridTemplateColumns: '100px 1fr', gap: '4px' }}>
@@ -205,20 +192,50 @@ export default function ConsultationPage() {
                   const masterId = Number(Object.keys(SUGGESTION_MASTER).find(key => SUGGESTION_MASTER[Number(key)] === text));
                   const isSelected = formData.selected_suggestion_id === masterId;
                   return (
-                    <button key={text} onClick={() => setFormData({...formData, selected_suggestion_id: masterId})} style={{ ...buttonStyle, fontSize: '14px', textAlign: 'left', padding: '15px', borderColor: isSelected ? '#2d3748' : '#ddd', backgroundColor: isSelected ? '#edf2f7' : '#fff', boxShadow: isSelected ? '0 0 0 1px #2d3748' : 'none' }}>
+                    <button
+                      key={text}
+                      onClick={() => setFormData({...formData, selected_suggestion_id: masterId, message: text})}
+                      style={{ ...buttonStyle, fontSize: '14px', textAlign: 'left', padding: '15px', borderColor: isSelected ? '#2d3748' : '#ddd', backgroundColor: isSelected ? '#edf2f7' : '#fff', boxShadow: isSelected ? '0 0 0 1px #2d3748' : 'none' }}
+                    >
                       {isSelected ? '✅ ' : ''}{text}
                     </button>
                   );
                 })}
-                <button onClick={() => setFormData({...formData, selected_suggestion_id: -1})} style={{ ...buttonStyle, fontSize: '14px', textAlign: 'left', padding: '15px', backgroundColor: formData.selected_suggestion_id === -1 ? '#edf2f7' : '#f8f9fa', borderColor: formData.selected_suggestion_id === -1 ? '#2d3748' : '#ddd' }}>
-                  {formData.selected_suggestion_id === -1 ? '✅ ' : ''}どれも当てはまらない
-                </button>
               </div>
             </div>
 
             <p style={{ fontSize: '14px', marginBottom: '10px', fontWeight: 'bold', color: '#4a5568' }}>Q. 具体的な内容</p>
-            <textarea name="message" value={formData.message} onChange={handleChange} placeholder="状況や背景など自由にご記入ください" style={{...inputStyle, height: '180px'}} />
-            
+            <div style={{ position: 'relative', marginBottom: '25px', display: 'inline-block', width: '100%' }}>
+              <textarea
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
+                placeholder="状況や背景など自由にご記入ください"
+                style={{ ...inputStyle, height: '180px' }}
+              />
+              {formData.message && (
+                <button
+                  onClick={() => setFormData(prev => ({ ...prev, message: '' }))}
+                  style={{
+                    position: 'absolute',
+                    top: '-37px',   // テキストボックスの外側
+                    right: '-5px', // テキストボックスの外側
+                    padding: '10px 20px',
+                    backgroundColor: '#f56565',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '8px',
+                    cursor: 'pointer',
+                    fontWeight: 'bold',
+                    fontSize: '12px',
+                    boxShadow: '0 2px 4px rgba(0,0,0,0.2)'
+                  }}
+                >
+                  削除
+                </button>
+              )}
+            </div>
+
             <div style={{ position: 'absolute', left: '-5000px', top: '0', opacity: 0, zIndex: -1 }} aria-hidden="true">
               <input type="text" name="hp_field" tabIndex={-1} autoComplete="off" value={formData.hp_field} onChange={handleChange} />
             </div>
