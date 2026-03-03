@@ -9,6 +9,11 @@ import {
 
 const STORAGE_KEY = 'consultation_form_draft_v5';
 
+/**
+ * ConsultationPage
+ * 一般ユーザーが相談を投稿するための多ステップフォームコンポーネント。
+ * CSRF トークンとハニーポット機能を備える。
+ */
 export default function ConsultationPage() {
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -101,28 +106,41 @@ export default function ConsultationPage() {
   const handleSubmit = async () => {
     setLoading(true);
     setStatus('送信中...');
+
+    const payload = {
+      target_type: CONSULTATION_QUESTIONS.q1.options.find(o => o.id === formData.q1_id)?.text,
+      place_type: CONSULTATION_QUESTIONS.q2.options.find(o => o.id === formData.q2_id)?.text,
+      content_type: CONSULTATION_QUESTIONS.q3.options.find(o => o.id === formData.q3_id)?.text,
+      suggestion_topic: SUGGESTION_MASTER[formData.selected_suggestion_id],
+      needs_reply: false,
+      email: null,
+      message: formData.message,
+      hp_field: formData.hp_field 
+    };
+
     try {
       const response = await fetch('/api/consultations', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-csrf-token': getCsrfToken() },
-        body: JSON.stringify({
-          target_type: CONSULTATION_QUESTIONS.q1.options.find(o => o.id === formData.q1_id)?.text,
-          place_type: CONSULTATION_QUESTIONS.q2.options.find(o => o.id === formData.q2_id)?.text,
-          content_type: CONSULTATION_QUESTIONS.q3.options.find(o => o.id === formData.q3_id)?.text,
-          suggestion_topic: formData.selected_suggestion_id === -1 ? "該当なし" : SUGGESTION_MASTER[formData.selected_suggestion_id],
-          message: formData.message,
-          hp_field: formData.hp_field 
-        }),
+        headers: { 
+          'Content-Type': 'application/json',
+          'x-csrf-token': getCsrfToken()
+        },
+        body: JSON.stringify(payload),
       });
       const result = await response.json();
       if (response.ok && result.success) {
         if (result.raw_token) setRawToken(result.raw_token);
         setStatus(`✅ 送信完了`);
         localStorage.removeItem(STORAGE_KEY);
-        setStep(6);
-        window.parent.postMessage('CONSULTATION_SUBMITTED', '*');
-      } else { setStatus(`❌ エラー: ${result.error}`); }
-    } catch (e) { setStatus('❌ 通信エラー'); } finally { setLoading(false); }
+        setStep(5);
+      } else {
+        setStatus(`❌ エラー: ${result.error || '送信に失敗しました'}`);
+      }
+    } catch (error) {
+      setStatus('❌ 通信エラーが発生しました。');
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (!isInitialized) return null;
