@@ -19,31 +19,31 @@ export default function ConsultationFloatButton() {
 
   const [iframeHeight, setIframeHeight] = useState('85vh');
 
-  useEffect(() => {
+useEffect(() => {
   setMounted(true);
 
   const handleMessage = (event: MessageEvent) => {
 
     if (event.data && event.data.type === 'SET_HEIGHT') {
-        const currentWidth = window.innerWidth;
-        const isMobile = currentWidth <= 768;
+      const currentWidth = window.innerWidth;
+      const isMobile = currentWidth <= 768;
 
-        const minHeight = isMobile ? 500 : 600;
-        const maxHeightPx = window.innerHeight * 0.9;
+      const minHeight = isMobile ? 500 : 600;
+      const maxHeightPx = window.innerHeight * 0.9;
         const buffer = 40; // ゆとりを持たせる
-        const requestedHeight = event.data.height + buffer;
+      const requestedHeight = event.data.height + buffer;
         
         // 「中身の高さ」か「画面の90%」の、どちらか小さい方を採用
-        const calculatedHeight = Math.max(requestedHeight, minHeight);
-        const finalHeight = Math.min(calculatedHeight, maxHeightPx);
-        setIframeHeight(`${finalHeight}px`);
-      }
+      const calculatedHeight = Math.max(requestedHeight, minHeight);
+      const finalHeight = Math.min(calculatedHeight, maxHeightPx);
+      setIframeHeight(`${finalHeight}px`);
+    }
 
     if (event.data === 'CONSULTATION_SUBMITTED') {
       setTimeout(() => closeModal(), 2000);
     }
 
-    if (event.data === 'HTML_MODAL_OPEN') {
+   if (event.data === 'HTML_MODAL_OPEN') {
       setShowBanner(false);
     }
 
@@ -148,7 +148,7 @@ export default function ConsultationFloatButton() {
             /* CSS側でもmin-heightを入れておくと、通信待ちの間も形が崩れません */
             min-height: 600px; 
             transition: height 0.3s ease, transform 0.3s ease;
-          }
+        }
         }
 
       `}} />
@@ -171,25 +171,25 @@ export default function ConsultationFloatButton() {
           zIndex:20000, padding: '16px', boxSizing: 'border-box'
         }} onClick={closeModal}>
           <div className="modal-responsive" style={{ height: iframeHeight,maxHeight: '90vh' }} onClick={(e) => e.stopPropagation()}>
-            <div style={{
-              padding: '16px 24px', display: 'flex', justifyContent: 'space-between',
+              <div style={{
+                padding: '16px 24px', display: 'flex', justifyContent: 'space-between',
               alignItems: 'center', 
               background: '#4682B4', 
               color: 'white',
-            }}>
-              <span style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>ご相談フォーム</span>
-              <button onClick={closeModal} style={{
+              }}>
+                <span style={{ fontSize: '1.1rem', fontWeight: 'bold' }}>ご相談フォーム</span>
+                <button onClick={closeModal} style={{
                 background: 'none', border: 'none', fontSize: '32px', color: 'white', cursor: 'pointer', lineHeight: 1
-              }}>×</button>
-            </div>
+                }}>×</button>
+              </div>
             <div style={{ flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}></div>
-              <iframe
-                src="/consultation"
+                <iframe
+                  src="/consultation"
                 style={{ width: '100%', height: '100%', border: 'none', display: 'block' }}
-                title="consultation-form"
-              />
-          </div>
-        </div>
+                  title="consultation-form"
+                />
+              </div>
+            </div>
       )}
     </>
   );
