@@ -176,17 +176,28 @@
       box-sizing: border-box;
     }
 
+    /* --- index.html の CSS 修正箇所 --- */
     .modal-responsive {
       background: white;
       width: 95%;
       max-width: 800px;
-      height: 85vh;
+      /* 最小の高さを確保（これより小さくならない） */
+      min-height: 500px; 
+      max-height: 90vh;
       border-radius: 16px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
       border: 1px solid #ddd;
       animation: modalFadeIn 0.3s ease-out;
+      transition: height 0.3s ease; /* 伸縮をスムーズに */
+    }
+    /* iframe自体がスクロールしないように設定（外側のmax-heightで制御するため） */
+    .modal-responsive iframe {
+      width: 100%;
+      flex: 1;
+      border: none;
+      overflow: hidden; /* 子画面側で高さが計算されるので、親側のスクロールバーは消す */
     }
 
     @keyframes modalFadeIn {
@@ -1186,16 +1197,44 @@ function toggleFaqSection() {
       };
 
       modal.onclick = (e) => {
-        if (e.target === modal) {
-          closeModal();
+        if (e.target === modal) closeModal();
+      };
+
+      /* --- index.html の末尾のスクリプトを修正 --- */
+
+      // iframe要素を取得
+      const iframe = modal.querySelector('iframe');
+
+      // 【追加】iframeが読み込まれたら一度高さをチェックする
+      iframe.onload = function() {
+        // 読み込み直後に最小限の高さを確保
+        const modalContent = document.querySelector(".modal-responsive");
+        if (modalContent && (!modalContent.style.height || modalContent.style.height === '0px')) {
+          modalContent.style.height = '500px'; // 初回のフォールバック
         }
       };
 
       window.addEventListener("message", function(event) {
+        // 2. 送信完了 (CONSULTATION_SUBMITTED)
         if (event.data === "CONSULTATION_SUBMITTED") {
           setTimeout(() => {
             closeModal();
           }, 2000);
+        }
+
+        // 高さ調整の処理
+        if (event.data.type === 'SET_HEIGHT') {
+          const modalContent = document.querySelector(".modal-responsive");
+          if (modalContent) {
+            const headerHeight = 65; 
+            const minHeight = 450; 
+            const finalHeight = Math.max(event.data.height, minHeight);
+            
+            // 初回でも確実に適用されるよう、requestAnimationFrameを使用
+            requestAnimationFrame(() => {
+              modalContent.style.height = (finalHeight + headerHeight) + 'px';
+            });
+          }
         }
       });
     </script>
