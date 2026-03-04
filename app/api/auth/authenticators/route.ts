@@ -1,6 +1,6 @@
 // directory: app/api/auth/authenticators/route.ts
 import { NextResponse } from 'next/server';
-import { client } from '@/db/client';
+import { client } from '@/db/client.ts';
 
 /**
  * GET: 登録済み認証器の一覧を取得

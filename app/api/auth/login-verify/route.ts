@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { headers } from 'next/headers';
 import { verifyAuthenticationResponse } from '@simplewebauthn/server';
 import { isoBase64URL, isoUint8Array } from '@simplewebauthn/server/helpers';
-import { client } from '@/db/client';
+import { client } from '@/db/client.ts';
 import { getIronSession } from 'iron-session';
 import { sessionOptions } from '@/lib/session';
 
