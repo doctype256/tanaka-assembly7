@@ -20,11 +20,29 @@ export async function POST(req: Request) {
       );
     }
 
-    // 2️⃣ 本番環境用：RP ID / Origin を固定
-    const host = "tanaka-assembly7.vercel.app"; // 本番ドメイン
-    const protocol = "https";
-    const expectedOrigin = `${protocol}://${host}`; // https://tanaka-assembly7.vercel.app
-    const expectedRPID = host;                      // tanaka-assembly7.vercel.app
+    // 2️⃣ 環境に応じて RP ID / Origin を設定
+    const host = headersList.get("host"); // localhost:3000, xxxx.ngrok-free.app, tanaka-assembly7.vercel.app
+    if (!host) {
+      return NextResponse.json(
+        { verified: false, error: "host が取得できません" },
+        { status: 500 }
+      );
+    }
+
+    let expectedOrigin: string;
+    let expectedRPID: string;
+
+    // 開発環境：localhost または ngrok
+    if (host.includes("localhost") || host.includes("ngrok")) {
+      expectedOrigin = host.includes("localhost")
+        ? `http://${host}`     // localhost:3000
+        : `https://${host}`;   // ngrok は https でアクセスする想定
+      expectedRPID = host;      // ホストをそのまま RP ID に使用
+    } else {
+      // 本番 Vercel
+      expectedOrigin = `https://${host}`; // https://tanaka-assembly7.vercel.app
+      expectedRPID = host;                 // ホストをそのまま RP ID に使用
+    }
 
     // 3️⃣ WebAuthn 検証
     const verification = await verifyRegistrationResponse({
