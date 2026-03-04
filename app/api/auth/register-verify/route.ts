@@ -20,16 +20,11 @@ export async function POST(req: Request) {
       );
     }
 
-    // 2️⃣ origin / RP ID の取得（localhost と本番を分けて処理）
-    const host = headersList.get("host") || "localhost:3000";
-    const protocol = host.includes("localhost") ? "http" : "https";
-
-    // localhost ならポート込み、本番ならポート除外
-    const expectedOrigin = host.includes("localhost")
-      ? `${protocol}://${host}`           // http://localhost:3000
-      : `${protocol}://${host.split(":")[0]}`; // https://example.com
-
-    const expectedRPID = host.split(":")[0]; // localhost または example.com
+    // 2️⃣ 本番環境用：RP ID / Origin を固定
+    const host = "tanaka-assembly7.vercel.app"; // 本番ドメイン
+    const protocol = "https";
+    const expectedOrigin = `${protocol}://${host}`; // https://tanaka-assembly7.vercel.app
+    const expectedRPID = host;                      // tanaka-assembly7.vercel.app
 
     // 3️⃣ WebAuthn 検証
     const verification = await verifyRegistrationResponse({
@@ -45,7 +40,7 @@ export async function POST(req: Request) {
     if (verified && registrationInfo) {
       const { credential } = registrationInfo;
 
-      // 4️⃣ DB保存
+      // 4️⃣ DB 保存
       await client.execute({
         sql: `INSERT INTO authenticators 
               (id, credential_id, public_key, counter, user_id) 
