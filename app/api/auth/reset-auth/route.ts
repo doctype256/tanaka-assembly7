@@ -1,7 +1,7 @@
 // directory: app/api/auth/reset-auth/route.ts
 
 import { NextResponse } from 'next/server';
-import { client } from '@/db/client.ts';
+import { client } from '@/db/client';
 
 /**
  * ResetAuth: 既存の認証情報を削除し、顔認証での再登録を可能にする。

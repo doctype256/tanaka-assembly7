@@ -1,6 +1,6 @@
 // directory: app/api/auth/authenticators/[id]/route.ts
 import { NextResponse } from 'next/server';
-import { client } from '@/db/client.ts';
+import { client } from '@/db/client';
 
 /**
  * DELETE: 指定された認証器IDを削除する

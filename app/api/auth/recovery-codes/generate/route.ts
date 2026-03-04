@@ -1,6 +1,6 @@
 // directory: app/api/auth/recovery-codes/generate/route.ts
 import { NextResponse } from 'next/server';
-import { client } from '@/db/client.ts';
+import { client } from '@/db/client';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 
