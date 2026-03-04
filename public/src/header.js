@@ -8,7 +8,13 @@ document.addEventListener('DOMContentLoaded', () => {
       /* ===== header name ===== */
       const headerName = document.getElementById('header-name');
       if (headerName && data.profile?.name) {
-        headerName.textContent = data.profile.name;
+        
+        const logoLink = document.createElement('a'); // 1. aタグを新しく作る
+        logoLink.href ='index.html';  // 2. リンク先をトップページ（index.htmlなど）に設定
+        logoLink.textContent = data.profile.name; // 3. テキストにJSONの名前を代入
+        logoLink.classList.add('header-logo-link'); // 4. スタイル調整用にクラスを付ける（任意）
+        headerName.innerHTML = '';  // 5. 元の要素の中身を空にしてから、aタグを追加
+        headerName.appendChild(logoLink);
       }
 
       /* ===== header nav ===== */
@@ -45,6 +51,31 @@ data.navigation.forEach(n => {
 
   headerNav.appendChild(a);
 });
+
+// --- ここから【ご相談】リンクを最後に追加する処理 ---
+const contactPost = document.createElement('a');
+contactPost.href = '#'; // ページ遷移させない
+contactPost.textContent = 'ご相談'; // 表示テキスト
+contactPost.classList.add('nav-post-item'); // 専用のクラス（装飾用）
+
+contactPost.onclick = (e) => {
+  e.preventDefault();
+  if (typeof window.openConsultationModal === 'function') {
+    window.openConsultationModal(); // 上記スクリプトを呼び出す
+  }
+};
+
+/*  20260304 午前の状態
+// 現在のページが post.html だったら active クラスをつける
+if (window.location.pathname.includes('post')) {
+  contactPost.classList.add('active');
+}
+*/
+headerNav.appendChild(contactPost);
+// --- 追加処理ここまで ---
+
+
+
 
 
       /* ===== header nav が存在しない場合のエラーハンドリング ===== */
