@@ -120,7 +120,7 @@ export default function ConsultationPage() {
         setStatus(`✅ 送信完了`);
         localStorage.removeItem(STORAGE_KEY);
         setStep(6);
-        window.parent.postMessage('CONSULTATION_SUBMITTED', '*');
+        //window.parent.postMessage('CONSULTATION_SUBMITTED', '*');
       } else { setStatus(`❌ エラー: ${result.error}`); }
     } catch (e) { setStatus('❌ 通信エラー'); } finally { setLoading(false); }
   };
@@ -136,7 +136,7 @@ export default function ConsultationPage() {
       <div style={{ position: 'relative', zIndex: 1 }}>
         {step <= 6 && (
           <div style={{ marginBottom: '30px', fontSize: '14px', fontWeight: 'bold', color: '#666' }}>
-            進捗: {progressPercent}%
+            進捗:{step} / 6
             <div style={{ width: '100%', height: '6px', background: '#FCFDFE', marginTop: '8px', borderRadius: '3px', overflow: 'hidden' }}>
               <div style={{ width: `${progressPercent}%`, height: '100%', background: '#4a86c5', transition: '0.3s ease-in-out' }}></div>
             </div>
