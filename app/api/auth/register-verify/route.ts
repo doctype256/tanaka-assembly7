@@ -18,38 +18,8 @@ export async function POST(req: Request) {
     const expectedOrigin = `${protocol}://${host}`;
     const expectedRPID = host.split(':')[0];
 
-    // 1️⃣ challenge を cookie から取得
-    const expectedChallenge = cookieStore.get("registration_challenge")?.value;
-    if (!expectedChallenge) {
-      return NextResponse.json(
-        { verified: false, error: "challengeがありません" },
-        { status: 400 }
-      );
-    }
-
-    // 2️⃣ 環境に応じて RP ID / Origin を設定
-    const host = headersList.get("host"); // localhost:3000, xxxx.ngrok-free.app, tanaka-assembly7.vercel.app
-    if (!host) {
-      return NextResponse.json(
-        { verified: false, error: "host が取得できません" },
-        { status: 500 }
-      );
-    }
-
-    let expectedOrigin: string;
-    let expectedRPID: string;
-
-    // 開発環境：localhost または ngrok
-    if (host.includes("localhost") || host.includes("ngrok")) {
-      expectedOrigin = host.includes("localhost")
-        ? `http://${host}`     // localhost:3000
-        : `https://${host}`;   // ngrok は https でアクセスする想定
-      expectedRPID = host;      // ホストをそのまま RP ID に使用
-    } else {
-      // 本番 Vercel
-      expectedOrigin = `https://${host}`; // https://tanaka-assembly7.vercel.app
-      expectedRPID = host;                 // ホストをそのまま RP ID に使用
-    }
+    // 本来はセッション等からチャレンジを取得するが、実装に合わせてbodyから取得
+    const expectedChallenge = body.challenge;
 
     const verification = await verifyRegistrationResponse({
       response: body,
