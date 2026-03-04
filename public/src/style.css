@@ -39,6 +39,13 @@ header {
   font-weight: 700;
 }
 
+/* 2: 名前のリンクの装飾をリセット */
+#header-name a {
+  text-decoration: none;
+  color: inherit;        /* 文字色を白に維持 */
+  margin-left: 0;        /* 左端に密着させる */
+}
+
 /* タブレット横 */
 @media (max-width: 1024px) {
   #header-name {
@@ -67,23 +74,40 @@ header {
 }
 
   /*　ヘッダー内のナビゲーション　*/
+/* 1&3&5: 左右振り分けと外側の余白設定 */  
 header nav {
-  max-width:1200px;   /*　最大横幅　*/
-  margin:auto;        /*　中央寄せ　*/   
-  display:flex;       /*　横並びを　*/
-  align-items:center; /*　縦方向を中央揃え　*/
-  padding:1rem;       /*　内側の余白　*/
+  /* max-widthは維持しつつ、左右いっぱいに広げる設定に変更 */
+  max-width: 100%;       /* 画面端まで使えるように100%に */
+ 
+  margin: 0;             /* 中央寄せを解除 */
 
-  overflow-x: auto;        /* ← 横スクロール */
+  display:flex;       /*　横並びを　*/
+  justify-content: space-between; /* これで左端と右端に分かれます */
+  align-items:center; /*　縦方向を中央揃え　*/
+
+  /* 5: 左右の余白（パディング）を調整 */
+  padding: 1rem 10% 1rem 5%;      /* 左右に5%程度の余白を確保（お好みで調整してください） */
+  
+  overflow-x: visible;   /* 横スクロール設定を解除（崩れ防止） */
+ 
   white-space: nowrap;    /* ← 改行させない */
   -webkit-overflow-scrolling: touch; /* iOSでなめらか */
 }
+
+/* 3: 右側ナビゲーションを右揃えに */
+#header-nav {
+  display: flex;
+  margin-left: auto;     /* 念のための右寄せ設定 */
+}
+
+
 
 /*　画面幅が768px以下（スマホ・タブレット）　*/
 @media (max-width: 768px) {
   header nav {
     overflow-x: visible;   /* ← 横スクロールを殺す */
     white-space: normal;   /* ← 折り返し許可 */
+    padding: 1rem 2%;    /* スマホでは少し余白を狭くする */
   }
 }
 
