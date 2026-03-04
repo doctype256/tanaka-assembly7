@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { 
   CONSULTATION_QUESTIONS, 
@@ -254,11 +255,31 @@ export default function ConsultationPage() {
           )}
         </div>
 
-        {step <= 5 && (
-          <div style={{ marginTop: '40px', textAlign: 'center', borderTop: '1px solid #eee', paddingTop: '20px' }}>
-            {step > 1 && <button onClick={handleReset} style={resetButtonStyle}>最初からやり直す（全入力消去）</button>}
-          </div>
-        )}
+{step <= 5 && (
+  <div style={{ marginTop: '40px', textAlign: 'center', borderTop: '1px solid #eee', paddingTop: '20px' }}>
+    
+    {step > 1 && (
+      <button onClick={handleReset} style={resetButtonStyle}>
+        最初からやり直す（全入力消去）
+      </button>
+    )}
+
+    <div style={{ marginTop: '20px' }}>
+      <Link
+        href="/privacy"
+        style={{
+          fontSize: '14px',
+          color: '#4a86c5',
+          textDecoration: 'underline'
+        }}
+      >
+        プライバシーポリシーはこちら
+      </Link>
+    </div>
+
+  </div>
+)}
+
       </div>
     </div>
   );
