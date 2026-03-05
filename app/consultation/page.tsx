@@ -299,4 +299,4 @@ const resetButtonStyle: React.CSSProperties = { backgroundColor: '#fff5f5', bord
 const inputStyle: React.CSSProperties = { width: '100%', padding: '15px', fontSize: '16px', borderRadius: '12px', border: '2px solid #e2e8f0', marginTop: '10px', boxSizing: 'border-box', outline: 'none' };
 const confirmBoxStyle: React.CSSProperties = { backgroundColor: '#ffffff', borderRadius: '12px', border: '2px solid #e2e8f0', padding: '20px', marginBottom: '20px' };
 const confirmItemStyle: React.CSSProperties = { paddingBottom: '15px', marginBottom: '15px', borderBottom: '1px solid #edf2f7' };
-const confirmLabelStyle: React.CSSProperties = { fontSize: '12px', color: '#718096', display: 'block', marginBottom: '4px', fontWeight: 'bold' };
+const confirmLabelStyle: React.CSSProperties = { fontSize: '12px', color: '#718096', display: 'block', marginBottom: '4px', fontWeight: 'bold' }; 
