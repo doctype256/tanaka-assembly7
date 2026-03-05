@@ -238,21 +238,96 @@ export default function ConsultationPage() {
             </div>
           )}
 
-          {step === 6 && (
-            <div style={{ padding: '40px 20px', textAlign: 'center' }}>
-              <h2 style={{ fontSize: '1.5rem', fontWeight: 'bold', color: '#2d3748', marginBottom: '20px' }}>{status}</h2>
-              {consultationUrl && (
-                <div style={{ textAlign: 'left', backgroundColor: '#fffaf0', border: '1px solid #feebc8', padding: '25px', borderRadius: '12px', marginBottom: '30px' }}>
-                  <p style={{ color: '#c05621', fontWeight: 'bold', marginBottom: '10px' }}>⚠️ 重要：このURLを保存してください</p>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', backgroundColor: '#fff', padding: '15px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
-                    <code style={{ fontSize: '12px', wordBreak: 'break-all', color: '#2d3748' }}>{consultationUrl}</code>
-                    <button onClick={() => { navigator.clipboard.writeText(consultationUrl); alert("URLをコピーしました。"); }} style={{ backgroundColor: '#2d3748', color: 'white', border: 'none', padding: '10px', borderRadius: '6px', cursor: 'pointer', fontSize: '14px' }}>URLをコピーする</button>
-                  </div>
-                </div>
-              )}
-              <button onClick={() => window.parent.postMessage('CONSULTATION_SUBMITTED', '*')} style={{...nextButtonStyle, background: '#4a5568', maxWidth: '300px', margin: '0 auto'}}>ウィンドウを閉じる</button>
-            </div>
-          )}
+{step === 6 && (
+  <div style={{ padding: '40px 20px', textAlign: 'center' }}>
+    <h2
+  style={{
+    fontSize: '1.5rem',
+    fontWeight: 'bold',
+    color: '#2d3748',
+    marginBottom: '20px'
+  }}
+>
+  {status}
+</h2>
+
+{/* ★ ここに追加 */}
+<p
+  style={{
+    color: '#2d3748',
+    marginBottom: '25px',
+    lineHeight: '1.6'
+  }}
+>
+  こちらは議員本人と直接やり取りができるチャットのURLです。
+  ご相談への返信もこちらでお送りしますので、ぜひチャットへお入りください。
+</p>
+
+    {consultationUrl && (
+      <div
+        style={{
+          textAlign: 'left',
+          backgroundColor: '#fffaf0',
+          border: '1px solid #feebc8',
+          padding: '25px',
+          borderRadius: '12px',
+          marginBottom: '30px'
+        }}
+      >
+        <p style={{ color: '#c05621', fontWeight: 'bold', marginBottom: '10px' }}>
+          ⚠️ 重要：このURLを保存してください
+        </p>
+
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+            backgroundColor: '#fff',
+            padding: '15px',
+            borderRadius: '8px',
+            border: '1px solid #e2e8f0'
+          }}
+        >
+          <code
+            style={{
+              fontSize: '12px',
+              wordBreak: 'break-all',
+              color: '#2d3748'
+            }}
+          >
+            {consultationUrl}
+          </code>
+
+          <button
+            onClick={() => {
+              navigator.clipboard.writeText(consultationUrl);
+              alert("URLをコピーしました。");
+            }}
+            style={{
+              backgroundColor: '#2d3748',
+              color: 'white',
+              border: 'none',
+              padding: '10px',
+              borderRadius: '6px',
+              cursor: 'pointer',
+              fontSize: '14px'
+            }}
+          >
+            URLをコピーする
+          </button>
+        </div>
+      </div>
+    )}
+
+    <button
+      onClick={() => window.parent.postMessage('CONSULTATION_SUBMITTED', '*')}
+      style={{ ...nextButtonStyle, background: '#4a5568', maxWidth: '300px', margin: '0 auto' }}
+    >
+      ウィンドウを閉じる
+    </button>
+  </div>
+)}
         </div>
 
 {step <= 5 && (
